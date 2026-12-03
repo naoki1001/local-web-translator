@@ -42,6 +42,7 @@
             <div class="language-control">
               <label for="source-language">翻訳する言語</label
               ><select id="source-language">
+                <option value="auto">自動判定</option>
                 <option value="ja">日本語</option>
                 <option value="en">英語</option>
               </select>
@@ -63,6 +64,18 @@
               </select>
             </div>
           </div>
+          <div class="options-bar">
+            <p id="direction-hint" role="status">文章を入力すると日英の方向を判定します</p>
+            <div class="style-control">
+              <label for="translation-style">日本語の文体</label>
+              <select id="translation-style" aria-describedby="style-hint" disabled>
+                <option value="auto">おまかせ</option>
+                <option value="polite">丁寧（です・ます）</option>
+                <option value="plain">常体（だ・である）</option>
+              </select>
+              <span id="style-hint" class="sr-only">日本語への翻訳で指定できます。</span>
+            </div>
+          </div>
           <div class="panels">
             <div class="text-panel source-panel">
               <label class="sr-only" for="source-text">翻訳する文章</label>
@@ -73,7 +86,7 @@
                 autocapitalize="off"
                 autocomplete="off"
                 placeholder="翻訳したい文章を入力してください。"
-                aria-describedby="character-count input-hint"
+                aria-describedby="character-count input-hint direction-hint"
               ></textarea>
               <div class="panel-bottom">
                 <button id="sample" type="button" class="text-button">

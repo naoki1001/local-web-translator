@@ -13,9 +13,9 @@ export function createTranslator() {
   let running = false;
 
   return {
-    async translate({ text, source, target, signal, onProgress, onToken }) {
+    async translate({ text, source, target, style = 'auto', signal, onProgress, onToken }) {
       // Validate before any network or memory allocation.
-      const prompt = buildPrompt(text, source, target);
+      const prompt = buildPrompt(text, source, target, style);
       signal.throwIfAborted();
       if (running) throw new Error('前の翻訳が終わるまでお待ちください。');
       if (!window.isSecureContext || !navigator.storage?.getDirectory) {

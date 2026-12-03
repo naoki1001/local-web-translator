@@ -1,6 +1,12 @@
 import './style.css';
 import { renderIcons } from './icons.js';
-import { LANGUAGES, MAX_CHARACTERS, SAMPLES, validateInput } from './translation.js';
+import {
+  LANGUAGES,
+  MAX_CHARACTERS,
+  SAMPLES,
+  detectLanguage,
+  validateInput,
+} from './translation.js';
 
 renderIcons();
 
@@ -9,6 +15,7 @@ const source = $('source-text');
 const output = $('translated-text');
 const sourceLanguage = $('source-language');
 const targetLanguage = $('target-language');
+const translationStyle = $('translation-style');
 const submit = $('translate');
 const cancel = $('cancel');
 const copy = $('copy');
@@ -30,6 +37,16 @@ function showNotice(message) {
 }
 
 function syncControls() {
+  const automatic = sourceLanguage.value === 'auto';
+  const detected = automatic ? detectLanguage(source.value) : sourceLanguage.value;
+  if (automatic && detected) targetLanguage.value = detected === 'ja' ? 'en' : 'ja';
+  $('direction-hint').textContent = automatic
+    ? detected
+      ? `自動判定：${LANGUAGES[detected]} → ${LANGUAGES[targetLanguage.value]}`
+      : source.value.trim()
+        ? '判定できません。翻訳する言語を選択してください。'
+        : '文章を入力すると日英の方向を判定します'
+    : `${LANGUAGES[sourceLanguage.value]}から${LANGUAGES[targetLanguage.value]}へ翻訳`;
   const length = source.value.length;
   const invalid = length > MAX_CHARACTERS;
   $('character-count').textContent = `${length.toLocaleString()} / 1,000`;
@@ -38,6 +55,7 @@ function syncControls() {
   source.readOnly = busy;
   sourceLanguage.disabled = busy;
   targetLanguage.disabled = busy;
+  translationStyle.disabled = busy || targetLanguage.value !== 'ja';
   $('swap').disabled = busy;
   $('clear').disabled = busy || !length;
   $('sample').disabled = busy;
@@ -48,7 +66,7 @@ function syncControls() {
   $('translate-label').textContent = busy ? '処理中…' : '翻訳する';
   $('output-panel').setAttribute('aria-busy', String(busy));
   output.lang = targetLanguage.value;
-  source.lang = sourceLanguage.value;
+  source.lang = detected ?? 'ja';
 }
 
 function invalidateResult() {
@@ -67,14 +85,18 @@ sourceLanguage.addEventListener('change', () => {
   invalidateResult();
 });
 targetLanguage.addEventListener('change', () => {
-  if (sourceLanguage.value === targetLanguage.value) {
+  // Selecting a target explicitly switches from automatic direction to manual.
+  if (sourceLanguage.value === 'auto' || sourceLanguage.value === targetLanguage.value) {
     sourceLanguage.value = targetLanguage.value === 'ja' ? 'en' : 'ja';
   }
   invalidateResult();
 });
+translationStyle.addEventListener('change', invalidateResult);
 
 $('swap').addEventListener('click', () => {
-  [sourceLanguage.value, targetLanguage.value] = [targetLanguage.value, sourceLanguage.value];
+  const previousTarget = targetLanguage.value;
+  sourceLanguage.value = previousTarget;
+  targetLanguage.value = previousTarget === 'ja' ? 'en' : 'ja';
   // Only put a completed translation back into the input. Never reuse a stale result.
   if (output.value) source.value = output.value;
   invalidateResult();
@@ -82,7 +104,9 @@ $('swap').addEventListener('click', () => {
 });
 
 $('sample').addEventListener('click', () => {
-  source.value = SAMPLES[sourceLanguage.value];
+  const language =
+    sourceLanguage.value === 'auto' ? (detectLanguage(source.value) ?? 'ja') : sourceLanguage.value;
+  source.value = SAMPLES[language];
   invalidateResult();
   source.focus();
 });
@@ -159,14 +183,15 @@ $('translate-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (busy) return;
   const text = source.value;
-  const from = sourceLanguage.value;
-  const to = targetLanguage.value;
+  const style = translationStyle.value;
+  let direction;
   try {
-    validateInput(text, from, to);
+    direction = validateInput(text, sourceLanguage.value, targetLanguage.value, style);
   } catch (error) {
     showNotice(error.message);
     return;
   }
+  const { source: from, target: to } = direction;
   const thisRun = ++runId;
   const controller = new AbortController();
   activeController = controller;
@@ -183,6 +208,7 @@ $('translate-form').addEventListener('submit', async (event) => {
       text,
       source: from,
       target: to,
+      style,
       signal: controller.signal,
       onProgress: (progress) => {
         if (thisRun === runId && !controller.signal.aborted) updateProgress(progress);

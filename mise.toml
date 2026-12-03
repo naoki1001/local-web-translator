@@ -19,6 +19,26 @@ run = "pnpm build"
 description = "Format the application, tests and configuration"
 run = "pnpm format"
 
+[tasks.lint]
+description = "Check JavaScript with ESLint"
+run = "pnpm lint"
+
+[tasks.format-check]
+description = "Check formatting without changing files"
+run = "pnpm format:check"
+
+[tasks.ci]
+description = "Run all CI checks: locked install, lint, format, tests, build, browser tests and audit"
+depends = ["setup"]
+run = [
+  "pnpm lint",
+  "pnpm format:check",
+  "pnpm test",
+  "pnpm build",
+  "pnpm test:browser",
+  "pnpm audit --audit-level high",
+]
+
 [tasks.test]
 description = "Run unit tests"
 run = "pnpm test"

@@ -7,6 +7,8 @@ PLaMo 3 Translateの量子化モデルをブラウザー内で実行し、入力
 ## できること
 
 - 日本語 ⇄ 英語の翻訳（1回1,000文字まで）
+- 日英の自動判定、手動の言語方向選択、方向の入れ替え
+- 日本語への翻訳スタイル: おまかせ・丁寧（です／ます）・常体（だ／である）
 - 翻訳結果の逐次表示、コピー、言語の入れ替え、入力クリア、例文
 - Ctrl / Cmd + Enterで翻訳
 - 初回ダウンロードの進捗表示、読み込み・推論の中止、失敗後の再試行
@@ -25,6 +27,7 @@ Node.jsやpnpmの直接インストール、npm installは使いません。
 | wllama / wllama-compat | 4.0.0                              |
 | Playwright             | 1.65.2                             |
 | Prettier               | 3.10.1                             |
+| ESLint                 | 10.16.0                            |
 
 [mise](https://mise.jdx.dev/getting-started.html)の導入後、このリポジトリで実行します。
 
@@ -51,10 +54,13 @@ miseとpackage.jsonの固定版を合わせて更新してください。古いm
 ## 検証
 
 ```sh
-mise run check
-mise run test-browser
-mise exec -- pnpm audit --audit-level high
+mise run ci
 ```
+
+凍結インストール、ESLint、Prettierの整形チェック、unitテスト、静的ビルド、
+ブラウザーUIテスト、依存監査を順に実行します。整形チェックはファイルを書き換えません。
+整形を適用するときは`mise run format`、個別の確認には`mise run lint`や
+`mise run test`などを利用できます。
 
 ブラウザーテストはビルド済みサイトを`/local-web-translator/`以下に配信します。
 Windowsではインストール済みEdge、その他の環境ではPlaywright Chromiumを使用します。
@@ -72,14 +78,28 @@ WindowsでChromiumを使う場合は`PLAYWRIGHT_CHANNEL=chromium`を指定でき
 mise run test-model
 ```
 
-CIではunitテスト、ビルド、依存監査、UIテストを実行します。
+`.github/workflows/ci.yml`はPRと手動実行に対応し、同じ`mise run ci`を実行します。
+PagesのワークフローもこのCIワークフローを再利用するため、デプロイ時にチェックを省略しません。
 大きなモデルを毎回取得しないよう、実モデルテストは手動実行です。
+
+## 言語方向と翻訳スタイル
+
+初期状態は日英の自動判定です。日本語の文字を含む入力は英語へ、英字を含む入力は日本語へ翻訳します。
+文字種による簡易判定なので、混在文では日本語を優先します。数字・記号のみの文章では
+手動選択を案内します。日本語・英語以外を識別する機能ではありません。
+「翻訳する言語」で日本語か英語を選ぶか、「翻訳後の言語」を変更すると手動指定になります。
+
+日本語を出力するときは「日本語の文体」から選択できます。モデル公式のPFML3 `form`属性に
+`polite`または`plain`を指定し、「おまかせ」では属性を省略します。
+英語への翻訳では文体欄を無効にし、`form`を送らない構成です。
+文体・言語・入力文を変更した場合、以前の翻訳結果は消して取り違えを防ぎます。
+文体の違いは実モデルテストでも確認します。
 
 ## GitHub Pages
 
 1. リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に設定します。
 2. PRを`main`にマージします。
-3. `Check and deploy Pages`のcheckジョブ通過後、`dist/`が公開されます。
+3. `Deploy Pages`が`ci.yml`のチェックを再利用し、通過後に`dist/`が公開されます。
 
 標準の公開先は `https://naoki1001.github.io/local-web-translator/` です。
 PRではチェックのみを実行し、公開はしません。`main`に対してworkflow_dispatchによる再デプロイもできます。

@@ -30,6 +30,22 @@ test('real PLaMo translates in both directions, then works without a network', a
   const japanese = await page.locator('#translated-text').inputValue();
   expect(japanese).toContain('ありがとう');
 
+  await page.locator('#source-language').selectOption('auto');
+  await page.locator('#source-text').fill('This system is convenient.');
+  await expect(page.locator('#target-language')).toHaveValue('ja');
+  await page.getByLabel('日本語の文体').selectOption('polite');
+  await page.getByRole('button', { name: '翻訳する', exact: true }).click();
+  await expect(page.locator('#result-status')).toContainText('秒', { timeout: 120_000 });
+  const polite = await page.locator('#translated-text').inputValue();
+  expect(polite).toMatch(/(?:です|ます)[。.!]?$/);
+  await page.getByLabel('日本語の文体').selectOption('plain');
+  await page.getByRole('button', { name: '翻訳する', exact: true }).click();
+  await expect(page.locator('#result-status')).toContainText('秒', { timeout: 120_000 });
+  const plain = await page.locator('#translated-text').inputValue();
+  expect(plain).toMatch(/便利(?:だ|である)/);
+  expect(plain).not.toBe(polite);
+  await page.screenshot({ path: '.qa/styles-translation.png', fullPage: true });
+
   // A new document must reuse the persisted model, even with all remote hosts
   // blocked. Local static assets are still available from the preview server.
   await page.route('https://**/*', (route) => route.abort());
@@ -71,6 +87,8 @@ test('real PLaMo translates in both directions, then works without a network', a
     body: JSON.stringify({
       english,
       japanese,
+      polite,
+      plain,
       requests: requests.length,
       crossOriginIsolated: false,
     }),

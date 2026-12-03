@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // bundle, DOM and event handlers are used unmodified. Real inference has its own test.
 const mockEngine = `
 export function createTranslator() {
-  return { async translate({ text, target, signal, onProgress, onToken }) {
+  return { async translate({ text, target, style, signal, onProgress, onToken }) {
     onProgress({ phase: 'download', loaded: 50, total: 100 });
     await new Promise((resolve, reject) => {
       const timer = setTimeout(resolve, 400);
@@ -12,7 +12,7 @@ export function createTranslator() {
     });
     if (text === 'failure') throw new Error('通信を確認して、再度お試しください。');
     onProgress({ phase: 'translate' });
-    const result = target === 'en' ? 'Good morning.' : 'おはようございます。';
+    const result = target === 'en' ? 'Good morning.' : style === 'plain' ? 'これは便利だ。' : style === 'polite' ? 'これは便利です。' : 'おはようございます。';
     onToken(result);
     return { text: result, seconds: 0.4, truncated: text === 'truncated' };
   } };
@@ -86,6 +86,37 @@ test('failure is recoverable and truncation is identified as incomplete', async 
   await page.locator('#source-text').fill('truncated');
   await page.getByRole('button', { name: '翻訳する', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('途中まで');
+  await expect(page.locator('#translated-text')).toHaveValue('おはようございます。');
+});
+
+test('automatic direction and Japanese style selection reach the translator', async ({ page }) => {
+  await expect(page.locator('#source-language')).toHaveValue('auto');
+  await expect(page.getByLabel('日本語の文体')).toBeDisabled();
+  await page.locator('#source-text').fill('This is convenient.');
+  await expect(page.locator('#target-language')).toHaveValue('ja');
+  await expect(page.locator('#direction-hint')).toHaveText('自動判定：英語 → 日本語');
+  await page.getByLabel('日本語の文体').selectOption('polite');
+  await page.getByRole('button', { name: '翻訳する', exact: true }).click();
+  await expect(page.locator('#translated-text')).toHaveValue('これは便利です。');
+  await page.getByLabel('日本語の文体').selectOption('plain');
+  await expect(page.locator('#translated-text')).toHaveValue('');
+  await page.getByRole('button', { name: '翻訳する', exact: true }).click();
+  await expect(page.locator('#translated-text')).toHaveValue('これは便利だ。');
+  await page.locator('#source-text').fill('この機能は便利です。');
+  await expect(page.locator('#target-language')).toHaveValue('en');
+  await expect(page.getByLabel('日本語の文体')).toBeDisabled();
+  await expect(page.locator('#translated-text')).toHaveValue('');
+});
+
+test('unknown automatic input asks for a manual language without loading the model', async ({
+  page,
+}) => {
+  await page.locator('#source-text').fill('1234 !');
+  await page.getByRole('button', { name: '翻訳する', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('手動で選択');
+  await expect(page.locator('#model-badge')).toHaveText('未読み込み');
+  await page.locator('#source-language').selectOption('ja');
+  await page.getByRole('button', { name: '翻訳する', exact: true }).click();
   await expect(page.locator('#translated-text')).toHaveValue('Good morning.');
 });
 
