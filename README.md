@@ -1,4 +1,4 @@
-# ことば — Local Web Translator
+# ローカルWeb翻訳
 
 GitHub Pagesで動く、日本語・英語のシンプルな翻訳ページです。
 PLaMo 3 Translateの量子化モデルをブラウザー内で実行し、入力文・翻訳結果を外部に送信しません。

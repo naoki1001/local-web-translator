@@ -26,6 +26,14 @@ footer {
   .site-header {
     padding: 21px 20px !important;
   }
+  .site-title {
+    font-size: 0.875rem;
+    gap: 8px;
+  }
+  .site-icon {
+    width: 36px;
+    height: 36px;
+  }
   .site-header nav {
     gap: 20px !important;
   }
@@ -141,8 +149,5 @@ footer {
   footer {
     flex-wrap: wrap;
     font-size: 0.75rem !important;
-  }
-  .footer-caption {
-    margin-left: 7px !important;
   }
 }

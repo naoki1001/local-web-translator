@@ -8,15 +8,17 @@
       content="日本語と英語をブラウザー内だけで翻訳。軽量なオープンモデルを使い、入力文を外部に送信しないWeb翻訳ページです。"
     />
     <meta name="theme-color" content="#f7f8fc" />
-    <title>ことば — ブラウザーで完結する翻訳</title>
+    <title>ローカルWeb翻訳</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="./" aria-label="ことば ホーム"
-        ><span class="brand-mark" aria-hidden="true">文<span>A</span></span
-        ><span>ことば<span class="brand-caption">LOCAL TRANSLATOR</span></span></a
+      <a class="site-title" href="./" aria-label="ローカルWeb翻訳 ホーム"
+        ><span class="site-icon" aria-hidden="true">文<span>A</span></span
+        ><span
+          >ローカルWeb翻訳<span class="site-description">ブラウザー内で完結する翻訳</span></span
+        ></a
       >
       <nav aria-label="メインナビゲーション">
         <a href="#about">この翻訳について</a
@@ -33,7 +35,7 @@
         <div class="privacy-label">
           <span data-icon="shield"></span> あなたのブラウザーで動く翻訳
         </div>
-        <h1 id="page-title">言葉をつなぐ。<span>データは、手元に。</span></h1>
+        <h1 id="page-title">日本語と英語を、<span>ブラウザーで翻訳。</span></h1>
         <p>日本語と英語を、もっと気軽に。入力した文章は、あなたの端末の中で翻訳されます。</p>
       </section>
       <section class="translator" aria-label="テキスト翻訳">
@@ -215,10 +217,7 @@
         </details>
       </section>
     </main>
-    <footer>
-      <span>ことば <span class="footer-caption">Local Web Translator</span></span
-      ><span>あなたの言葉を、あなたの場所で。</span>
-    </footer>
+    <footer><span>ローカルWeb翻訳</span><span>日英翻訳 · ブラウザー内で実行</span></footer>
     <noscript><p class="notice">翻訳するにはJavaScriptを有効にしてください。</p></noscript>
   </body>
 </html>
