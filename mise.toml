@@ -1,0 +1,57 @@
+[tools]
+# Latest LTS major, verified against the official Node.js release index.
+node = "26.14.0"
+pnpm = "12.26.0"
+
+[tasks.setup]
+description = "Install the locked project dependencies"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.dev]
+description = "Start the local development server"
+run = "pnpm dev"
+
+[tasks.build]
+description = "Build the static GitHub Pages site"
+run = "pnpm build"
+
+[tasks.format]
+description = "Format the application, tests and configuration"
+run = "pnpm format"
+
+[tasks.lint]
+description = "Check JavaScript with ESLint"
+run = "pnpm lint"
+
+[tasks.format-check]
+description = "Check formatting without changing files"
+run = "pnpm format:check"
+
+[tasks.ci]
+description = "Run all CI checks: locked install, lint, format, tests, build, browser tests and audit"
+depends = ["setup"]
+run = [
+  "pnpm lint",
+  "pnpm format:check",
+  "pnpm test",
+  "pnpm build",
+  "pnpm test:browser",
+  "pnpm audit --audit-level high",
+]
+
+[tasks.test]
+description = "Run unit tests"
+run = "pnpm test"
+
+[tasks.test-browser]
+description = "Run browser interaction tests"
+run = "pnpm test:browser"
+
+[tasks.test-model]
+description = "Run real, browser-only model inference tests (downloads about 573 MB)"
+env = { RUN_MODEL_TESTS = "1" }
+run = "pnpm test:model"
+
+[tasks.check]
+description = "Run unit tests and build the site"
+run = ["pnpm test", "pnpm build"]

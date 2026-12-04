@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.tools/
+.cache/
+.qa/
+test-results/
+playwright-report/
+*.local
